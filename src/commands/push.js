@@ -1,7 +1,8 @@
 import inquirer from 'inquirer';
-import { push, getRemotes, addRemote } from '../services/gitService.js';
+import { push, getRemotes, addRemote, updateRemote } from '../services/gitService.js';
 import { showSuccess, showError, showInfo, showWarning, startSpinner, explainAction } from '../utils/ui.js';
 import { getBeginnerMode } from '../utils/state.js';
+import chalk from 'chalk';
 
 export const handlePush = async () => {
   const isBeginner = getBeginnerMode();
@@ -60,6 +61,45 @@ export const handlePush = async () => {
 
   } catch(err) {
     if (spinner) spinner.stop();
-    showError(`Failed to push: ${err.message}`);
+    
+    const errMsg = err.message.toLowerCase();
+    if (errMsg.includes('403') || errMsg.includes('permission denied') || errMsg.includes('not found') || errMsg.includes('access')) {
+      showError('Push failed because of a permission or URL issue:');
+      console.log(chalk.gray(`\n${err.message}\n`));
+      
+      showInfo('It seems you don\'t have permission to write to this repository, or the URL is incorrect.');
+      
+      const { retryRemote } = await inquirer.prompt([{
+        type: 'confirm',
+        name: 'retryRemote',
+        message: 'Would you like to change the remote URL and try pushing again?',
+        default: true
+      }]);
+
+      if (retryRemote) {
+        const { newUrl } = await inquirer.prompt([{
+          type: 'input',
+          name: 'newUrl',
+          message: 'Enter the correct repository URL you want to push to:',
+          validate: (url) => url.trim().length > 0 ? true : 'URL cannot be empty.'
+        }]);
+        
+        try {
+          await updateRemote('origin', newUrl);
+          
+          spinner = startSpinner('Pushing changes to new remote URL...');
+          await push();
+          spinner.stop();
+          showSuccess('Code pushed to the new remote successfully! 🚀');
+        } catch (retryErr) {
+          if (spinner) spinner.stop();
+          showError(`Retry failed: ${retryErr.message}`);
+        }
+      } else {
+         showInfo('Push cancelled. 🐾');
+      }
+    } else {
+      showError(`Failed to push: ${err.message}`);
+    }
   }
 };

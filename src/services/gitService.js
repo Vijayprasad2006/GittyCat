@@ -83,3 +83,8 @@ export const getRemotes = async () => {
 export const addRemote = async (name, url) => {
   return git.addRemote(name, url);
 };
+
+export const updateRemote = async (name, url) => {
+  try { await git.removeRemote(name); } catch(e) {}
+  return git.addRemote(name, url);
+};
