@@ -15,3 +15,11 @@ export const toggleBeginnerMode = () => {
   setBeginnerMode(!current);
   return !current;
 };
+
+export const getGitHubToken = () => {
+  return config.get('githubToken', null);
+};
+
+export const setGitHubToken = (token) => {
+  config.set('githubToken', token);
+};

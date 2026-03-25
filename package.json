@@ -1,6 +1,6 @@
 {
   "name": "gittycat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A guided, interactive Git assistant that simplifies Git workflows",
   "main": "src/index.js",
   "type": "module",
@@ -12,8 +12,11 @@
     "start": "node ./bin/gittycat.js"
   },
   "dependencies": {
+    "boxen": "^8.0.1",
     "chalk": "^5.3.0",
     "conf": "^12.0.0",
+    "figlet": "^1.11.0",
+    "gradient-string": "^3.0.0",
     "inquirer": "^9.2.15",
     "ora": "^7.0.1",
     "simple-git": "^3.22.0"

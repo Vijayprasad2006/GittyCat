@@ -10,6 +10,14 @@ export const initRepo = async () => {
   await git.init();
 };
 
+export const cloneRepo = async (repoUrl, folderName) => {
+  if (folderName) {
+    await git.clone(repoUrl, folderName);
+  } else {
+    await git.clone(repoUrl);
+  }
+};
+
 export const getStatus = async () => {
   return git.status();
 };
@@ -30,12 +38,12 @@ export const push = async (remote = 'origin', branch) => {
   await git.push(remote, branch, ['-u']);
 };
 
-export const pull = async (remote = 'origin', branch) => {
+export const pull = async (remote = 'origin', branch, options = {}) => {
   if (!branch) {
     const status = await git.status();
     branch = status.current;
   }
-  await git.pull(remote, branch);
+  await git.pull(remote, branch, options);
 };
 
 export const getBranches = async () => {
@@ -59,11 +67,24 @@ export const mergeBranch = async (name) => {
 };
 
 export const undoLastCommit = async (hard = false) => {
-  if (hard) {
-    await git.reset(['--hard', 'HEAD~1']);
-  } else {
-    // Soft reset keeps files staged
-    await git.reset(['--soft', 'HEAD~1']);
+  try {
+    if (hard) {
+      await git.reset(['--hard', 'HEAD~1']);
+    } else {
+      await git.reset(['--soft', 'HEAD~1']);
+    }
+  } catch (err) {
+    if (err.message.includes('HEAD~1') || err.message.includes('unknown revision')) {
+      // This means there is only 1 commit in the entire repository history
+      if (hard) {
+        await git.raw(['update-ref', '-d', 'HEAD']);
+        await git.raw(['rm', '-rf', '.']);
+      } else {
+        await git.raw(['update-ref', '-d', 'HEAD']);
+      }
+    } else {
+      throw err; // Re-throw if it's a completely different error
+    }
   }
 };
 
@@ -88,3 +109,23 @@ export const updateRemote = async (name, url) => {
   try { await git.removeRemote(name); } catch(e) {}
   return git.addRemote(name, url);
 };
+
+// Advanced Operations
+export const stash = async () => git.stash();
+export const stashList = async () => git.stashList();
+export const stashPop = async () => git.stash(['pop']);
+export const stashClear = async () => git.stash(['clear']);
+
+export const rebase = async (branch) => git.rebase([branch]);
+export const abortRebase = async () => git.rebase({'--abort': null});
+
+export const cherryPick = async (commitHash) => git.raw(['cherry-pick', commitHash]);
+
+export const addTag = async (name) => git.addTag(name);
+export const getTags = async () => git.tags();
+export const pushTags = async (remote = 'origin') => git.pushTags(remote);
+
+export const clean = async () => git.clean('f', ['-d']);
+export const hardReset = async () => git.reset('hard');
+export const unstageAll = async () => git.reset(['HEAD']);
+

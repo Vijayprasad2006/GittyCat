@@ -1,4 +1,4 @@
-# 🐱 GittyCat
+# GittyCat
 
 GittyCat is a friendly, guided, interactive CLI Git assistant. It simplifies Git workflows by using structured questions and menu-based navigation instead of requiring you to memorize Git commands.
 

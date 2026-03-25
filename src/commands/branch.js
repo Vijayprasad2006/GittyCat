@@ -119,7 +119,7 @@ export const handleBranch = async () => {
           spinnerDelete.stop();
           showSuccess(`Branch "${targetDelete}" deleted! 🗑️`);
         } else {
-          showInfo('Branch deletion cancelled. 🐾');
+          showInfo('Branch deletion cancelled.');
         }
         break;
     }

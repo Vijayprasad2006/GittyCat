@@ -36,7 +36,7 @@ export const handleUndo = async () => {
       ]);
       
       if (!confirmHard) {
-        showInfo('Hard reset safely cancelled. 🐾');
+        showInfo('Hard reset safely cancelled.');
         return;
       }
       
@@ -53,7 +53,7 @@ export const handleUndo = async () => {
       ]);
       
       if (!confirmSoft) {
-        showInfo('Soft reset cancelled. 🐾');
+        showInfo('Soft reset cancelled.');
         return;
       }
 
